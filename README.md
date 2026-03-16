@@ -1,99 +1,399 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+## Описание проекта
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Этот репозиторий содержит backend‑API на базе **NestJS** для системы учёта сканирований контейнеров (например, мусорных баков) с помощью QR‑кодов.  
+Сервис предоставляет:
+- регистрацию и аутентификацию пользователей (включая **JWT** и вход через **Google OAuth2**);
+- управление пользователями и их ролями (User/Admin);
+- управление городами и контейнерами;
+- регистрацию сканов контейнеров пользователями с возможностью начисления баллов.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+API документировано с помощью **OpenAPI/Swagger** и может быть исследовано через веб‑интерфейс.
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Используемые технологии
 
-## Project setup
+- **Язык и рантайм**
+  - Node.js 22 (alpine‑образ для Docker)
+  - TypeScript
+
+- **Фреймворк**
+  - NestJS 11 (`@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`)
+
+- **База данных и ORM**
+  - PostgreSQL 16 (основная БД)
+  - SQLite (in‑memory, для тестов)
+  - TypeORM (`@nestjs/typeorm`, `typeorm`, `pg`, `sqlite3`)
+
+- **Аутентификация и безопасность**
+  - JWT (`@nestjs/jwt`, `passport-jwt`)
+  - Google OAuth2 (`passport-google-oauth20`)
+  - Passport.js (`passport`, `@nestjs/passport`)
+  - Хеширование паролей — `bcrypt`
+
+- **API‑документация**
+  - `@nestjs/swagger`
+  - `swagger-ui-express`
+
+- **Инфраструктура и окружения**
+  - `@nestjs/config` — работа с env‑переменными
+  - Docker + Docker Compose — контейнеризация и локальный запуск
+
+- **Качество кода и тестирование**
+  - ESLint + Prettier
+  - Jest + Supertest (`jest`, `ts-jest`, `@nestjs/testing`, `supertest`)
+
+---
+
+## Структура основных модулей
+
+- `AppModule` — корневой модуль приложения, конфигурация БД, подключение доменных модулей и глобальных guard‑ов.
+- `AuthModule` — регистрация/логин, JWT, Google OAuth2.
+- `UsersModule` — работа с пользователями и баллами.
+- `CitiesModule` — справочник городов.
+- `BinsModule` — контейнеры/баки.
+- `ScansModule` — сканы контейнеров пользователями.
+
+Для более подробного описания модулей см. файлы в папке `docs/`:
+- `docs/app-module.md`
+- `docs/auth-module.md`
+- `docs/users-module.md`
+- `docs/cities-module.md`
+- `docs/bins-module.md`
+- `docs/scans-module.md`
+
+---
+
+## Подготовка окружения
+
+### 1. Предварительные требования
+
+- **Node.js**: не ниже 20, рекомендуется 22 LTS.
+- **npm**: поставляется вместе с Node.js.
+- **Docker** и **Docker Compose** (для запуска через контейнеры).
+
+Проверьте версии:
 
 ```bash
-$ npm install
+node -v
+npm -v
+docker -v
+docker compose version
 ```
 
-## Compile and run the project
+### 2. Клонирование репозитория и установка зависимостей
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <your-repo-url>
+cd proj
+npm install
 ```
 
-## Run tests
+### 3. Настройка переменных окружения
+
+В корне проекта есть файл `.env.example`. Создайте на его основе файл окружения, например для локальной разработки:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env.development
 ```
 
-## Deployment
+Проверьте и при необходимости измените значения:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+- `PORT` — порт HTTP‑сервера (по умолчанию `3000`);
+- `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` — параметры подключения к PostgreSQL;
+- `JWT_SECRET` — секрет для подписи JWT;
+- `JWT_EXPIRES_IN` — время жизни токена (например, `3600s`);
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` — параметры Google OAuth2.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+> **Важно:** значения `JWT_SECRET` и ключи Google необходимо задать безопасно (не хранить реальные значения в Git).
+
+---
+
+## Сборка и запуск без Docker
+
+### Режим разработки
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Скрипт:
+- выставляет `NODE_ENV=development`;
+- запускает NestJS в режиме watch на порту `PORT` (по умолчанию `3000`).
 
-## Resources
+После запуска API будет доступен по адресу `http://localhost:3000`.
 
-Check out a few resources that may come in handy when working with NestJS:
+### Production‑сборка и запуск
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+1. Собрать проект:
 
-## Support
+```bash
+npm run build
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+2. Запустить production‑версию:
 
-## Stay in touch
+```bash
+npm run start:prod
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+При этом используется собранный код из `dist/main.js`.
 
-## License
+---
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
-# Trash-Bin-QR
+## Сборка и запуск с помощью Docker и Docker Compose
+
+### 1. Dockerfile
+
+Проект использует многостейджевый Dockerfile:
+
+- **Стадия build** (`node:22-alpine`):
+  - установка прод‑зависимостей;
+  - копирование исходников;
+  - команда `npm run build`.
+- **Стадия runtime** (`node:22-alpine`):
+  - копируются только `package*.json`, `node_modules` и `dist`;
+  - выставляется `NODE_ENV=production`;
+  - открывается порт `3000`;
+  - старт приложения: `node dist/main.js`.
+
+### 2. Docker Compose
+
+Файл `docker-compose.yml` поднимает два сервиса:
+
+- **postgres**
+  - образ: `postgres:16-alpine`;
+  - порты: `5432:5432`;
+  - переменные окружения:
+    - `POSTGRES_USER=postgres`
+    - `POSTGRES_PASSWORD=postgres`
+    - `POSTGRES_DB=greek_trash_qr`
+  - volume `postgres_data` для сохранения данных;
+  - healthcheck через `pg_isready`.
+
+- **api**
+  - сборка из текущего каталога (`build: .`);
+  - порт: `3000:3000`;
+  - зависимость от `postgres` (`depends_on`);
+  - использует `env_file: .env.development`;
+  - дополнительно задаёт:
+    - `NODE_ENV=development`
+    - `DB_HOST=postgres` (важно: имя сервиса в docker‑сети).
+
+### 3. Запуск через Docker Compose
+
+```bash
+docker compose up --build
+```
+
+После успешного запуска:
+- API будет доступно по адресу `http://localhost:3000`;
+- База данных PostgreSQL — по `localhost:5432` (логин/пароль см. в `docker-compose.yml`).
+
+Остановить контейнеры:
+
+```bash
+docker compose down
+```
+
+---
+
+## Тестирование
+
+### Unit‑ и интеграционные тесты
+
+```bash
+npm test
+```
+
+Дополнительно:
+
+- `npm run test:watch` — запуск тестов в watch‑режиме;
+- `npm run test:cov` — покрытие кода;
+- `npm run test:debug` — запуск тестов с отладкой.
+
+### End‑to‑end тесты
+
+```bash
+npm run test:e2e
+```
+
+E2E‑тесты используют in‑memory SQLite (см. конфигурацию БД в `AppModule`).  
+Пример: `test/auth.e2e-spec.ts` проверяет работу эндпоинтов `/auth`.
+
+---
+
+## Валидация и форматирование кода
+
+- `npm run lint` — запуск ESLint с авто‑фиксом для `src`, `apps`, `libs`, `test`;
+- `npm run format` — форматирование исходного кода с помощью Prettier.
+
+Рекомендуется запускать эти команды перед коммитами для поддержания качества кода.
+
+---
+
+## Документация API (Swagger)
+
+Приложение использует `@nestjs/swagger` для генерации OpenAPI‑спеки.  
+Типичная конфигурация позволяет открыть Swagger UI по адресу (по умолчанию):
+
+- `http://localhost:3000/api` — веб‑интерфейс документации (путь может отличаться, уточните в `main.ts`).
+
+Все контроллеры аннотированы с помощью декораторов:
+- `@ApiTags` — группировка эндпоинтов;
+- `@ApiOperation`, `@ApiOkResponse`, `@ApiBearerAuth` и др. — описание поведения и авторизации.
+
+---
+
+## Описание эндпоинтов
+
+Ниже приведено краткое описание основных HTTP‑эндпоинтов.  
+Префикс `http://localhost:3000` опущен для краткости.
+
+### 1. Health‑check
+
+- **GET /**  
+  - **Доступ**: публичный (`@Public`)  
+  - **Описание**: проверка работоспособности API.  
+  - **Ответ**: строка (например, `"Hello World!"` в зависимости от реализации `AppService`).
+
+---
+
+### 2. Аутентификация (`/auth`)
+
+#### POST /auth/register
+
+- **Описание**: регистрация нового пользователя.
+- **Доступ**: публичный.
+- **Тело запроса (`RegisterDto`)**:
+  - `email` — строка, корректный email;
+  - `password` — строка, надёжный пароль.
+- **Ответ (201)**:
+  - `{ "accessToken": "<jwt-token>" }`.
+- **Ошибки**:
+  - `409 Conflict` — пользователь с таким email уже существует;
+  - `400 Bad Request` — невалидные данные.
+
+#### POST /auth/login
+
+- **Описание**: аутентификация существующего пользователя.
+- **Доступ**: публичный.
+- **Тело запроса (`LoginDto`)**:
+  - `email` — строка;
+  - `password` — строка.
+- **Ответ (201)**:
+  - `{ "accessToken": "<jwt-token>" }`.
+- **Ошибки**:
+  - `401 Unauthorized` — неверный email или пароль.
+
+#### GET /auth/me
+
+- **Описание**: получить данные текущего аутентифицированного пользователя.
+- **Авторизация**: `Authorization: Bearer <jwt-token>`.
+- **Ответ (200)**, пример:
+  - `{ "sub": "<user-id>", "email": "user@example.com", "roles": ["User"] }`.
+- **Ошибки**:
+  - `401 Unauthorized` — отсутствует/невалиден токен.
+
+#### GET /auth/google
+
+- **Описание**: инициализация входа через Google OAuth2.
+- **Доступ**: публичный.
+- **Ответ**:
+  - `302 Found` с заголовком `Location`, указывающим на страницу авторизации Google.
+
+#### GET /auth/google/callback
+
+- **Описание**: callback‑эндпоинт Google OAuth2.
+- **Доступ**: публичный, но защищён `AuthGuard('google')`.
+- **Поведение**:
+  - после успешной аутентификации Google данные пользователя передаются в `AuthService.handleGoogleLogin`;
+  - сервис либо находит существующего пользователя, либо создаёт нового.
+
+---
+
+### 3. Города (`/cities`)
+
+#### POST /cities
+
+- **Описание**: создание города.
+- **Авторизация**:
+  - `Authorization: Bearer <jwt-token>`;
+  - требуется роль `Admin` (`@Roles(Role.Admin)`).
+- **Тело запроса (`CreateCityDto`)**:
+  - поля зависят от реализации DTO (например, `name`, `country` и т.д.).
+- **Ответ (201)**:
+  - объект созданного города.
+- **Ошибки**:
+  - `403 Forbidden` — у пользователя нет роли `Admin`;
+  - `401 Unauthorized` — нет валидного токена.
+
+#### GET /cities
+
+- **Описание**: получить список городов.
+- **Авторизация**:
+  - `Authorization: Bearer <jwt-token>` (общий `JwtAuthGuard`).
+- **Ответ (200)**:
+  - массив городов.
+
+---
+
+### 4. Контейнеры (`/bins`)
+
+#### POST /bins
+
+- **Описание**: создание контейнера/бака.
+- **Авторизация**:
+  - `Authorization: Bearer <jwt-token>`;
+  - требуется роль `Admin`.
+- **Тело запроса (`CreateBinDto`)**:
+  - поля зависят от реализации DTO (например, `cityId`, `location`, `type` и т.п.).
+- **Ответ (201)**:
+  - объект созданного контейнера.
+- **Ошибки**:
+  - `403 Forbidden` — нет роли `Admin`;
+  - `401 Unauthorized`.
+
+#### GET /bins
+
+- **Описание**: получить список контейнеров.
+- **Авторизация**:
+  - `Authorization: Bearer <jwt-token>`.
+- **Ответ (200)**:
+  - массив контейнеров.
+
+---
+
+### 5. Сканы (`/scans`)
+
+#### POST /scans
+
+- **Описание**: зарегистрировать скан контейнера (например, по QR‑коду).
+- **Авторизация**:
+  - `Authorization: Bearer <jwt-token>`;
+  - используется payload `JwtPayload` из `req.user`.
+- **Тело запроса (`CreateScanDto`)**:
+  - поля зависят от реализации DTO (например, `binId`, дополнительные данные скана).
+- **Логика**:
+  - контроллер извлекает пользователя из `req.user`;
+  - при отсутствии пользователя выбрасывается `UnauthorizedException`;
+  - вызывается `ScansService.create(userId, dto)`.
+- **Ответ (201)**:
+  - объект созданного скана.
+- **Ошибки**:
+  - `401 Unauthorized` — при отсутствии/невалидном токене;
+  - возможны другие коды (например, `404`, если контейнер не найден) — зависят от реализации сервиса.
+
+---
+
+## Разработка и расширение
+
+- Следуйте принципам SOLID и KISS при добавлении новых модулей и эндпоинтов.
+- При добавлении нового ресурса:
+  1. Создайте модуль (`*.module.ts`), сущность (`*.entity.ts`), сервис и контроллер.
+  2. Опишите DTO с помощью `class-validator` / `class-transformer`.
+  3. Добавьте декораторы Swagger (`@ApiTags`, `@ApiOperation`, `@ApiOkResponse` и т.д.).
+  4. При необходимости — защиту через `JwtAuthGuard` и `@Roles`.
+  5. Обновите документацию в `docs/` и в этом `README.md`.
+
+Это обеспечит единообразие архитектуры и облегчит сопровождение проекта.

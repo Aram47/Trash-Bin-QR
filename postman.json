@@ -1,0 +1,381 @@
+{
+    "info": {
+      "name": "Trash QR API",
+      "_postman_id": "e1f8b4a0-0000-0000-0000-000000000001",
+      "description": "Коллекция для работы с NestJS API: аутентификация, города, контейнеры, сканы и health-check.",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+      {
+        "name": "Health",
+        "item": [
+          {
+            "name": "GET /",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  ""
+                ]
+              },
+              "auth": {
+                "type": "noauth"
+              },
+              "description": "Проверка работоспособности API. Публичный эндпоинт."
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Auth",
+        "item": [
+          {
+            "name": "POST /auth/register",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"StrongPassword123!\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/auth/register",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "auth",
+                  "register"
+                ]
+              },
+              "description": "Регистрация нового пользователя. Возвращает { \"accessToken\": \"...\" }."
+            },
+            "response": []
+          },
+          {
+            "name": "POST /auth/login",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"StrongPassword123!\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/auth/login",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "auth",
+                  "login"
+                ]
+              },
+              "description": "Логин пользователя. Возвращает { \"accessToken\": \"...\" }."
+            },
+            "response": []
+          },
+          {
+            "name": "GET /auth/me",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{accessToken}}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "url": {
+                "raw": "{{baseUrl}}/auth/me",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "auth",
+                  "me"
+                ]
+              },
+              "description": "Информация о текущем аутентифицированном пользователе."
+            },
+            "response": []
+          },
+          {
+            "name": "GET /auth/google",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "auth": {
+                "type": "noauth"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/auth/google",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "auth",
+                  "google"
+                ]
+              },
+              "description": "Инициализация входа через Google OAuth2. Возвращает редирект на Google."
+            },
+            "response": []
+          },
+          {
+            "name": "GET /auth/google/callback",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "auth": {
+                "type": "noauth"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/auth/google/callback",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "auth",
+                  "google",
+                  "callback"
+                ]
+              },
+              "description": "Callback от Google OAuth2. Обычно вызывается самим Google после авторизации пользователя."
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Cities",
+        "item": [
+          {
+            "name": "POST /cities (Admin)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{accessToken}}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"name\": \"Athens\",\n  \"country\": \"Greece\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/cities",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "cities"
+                ]
+              },
+              "description": "Создать город. Требуется JWT токен пользователя с ролью Admin. Структура CreateCityDto может быть расширена в соответствии с реализацией."
+            },
+            "response": []
+          },
+          {
+            "name": "GET /cities",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{accessToken}}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "url": {
+                "raw": "{{baseUrl}}/cities",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "cities"
+                ]
+              },
+              "description": "Получить список городов. Требуется валидный JWT токен."
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Bins",
+        "item": [
+          {
+            "name": "POST /bins (Admin)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{accessToken}}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"cityId\": 1,\n  \"location\": \"Main square, near fountain\",\n  \"type\": \"PLASTIC\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/bins",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "bins"
+                ]
+              },
+              "description": "Создать контейнер/бак. Требуется JWT токен с ролью Admin. Поля CreateBinDto зависят от реализации (пример: cityId, location, type)."
+            },
+            "response": []
+          },
+          {
+            "name": "GET /bins",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{accessToken}}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "url": {
+                "raw": "{{baseUrl}}/bins",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "bins"
+                ]
+              },
+              "description": "Получить список контейнеров. Требуется валидный JWT токен."
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Scans",
+        "item": [
+          {
+            "name": "POST /scans",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{accessToken}}",
+                    "type": "string"
+                  }
+                ]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"binId\": 1,\n  \"metadata\": \"optional scan info\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/scans",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "scans"
+                ]
+              },
+              "description": "Создать скан контейнера. Использует текущего пользователя из JWT payload. Структура CreateScanDto может включать дополнительные поля (пример: binId, metadata)."
+            },
+            "response": []
+          }
+        ]
+      }
+    ],
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{accessToken}}",
+          "type": "string"
+        }
+      ]
+    },
+    "variable": [
+      {
+        "key": "baseUrl",
+        "value": "http://localhost:3000",
+        "type": "string"
+      },
+      {
+        "key": "accessToken",
+        "value": "",
+        "type": "string"
+      }
+    ]
+}
